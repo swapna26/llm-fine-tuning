@@ -1,0 +1,11 @@
+[project]
+name = "llm-fine-tuning"
+version = "0.1.0"
+description = "LoRA/QLoRA fine-tuning of Llama 3.2 on procurement domain data using MLX"
+requires-python = ">=3.11"
+dependencies = [
+    "mlx-lm>=0.22",
+    "fastapi",
+    "uvicorn",
+    "httpx",
+]
