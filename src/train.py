@@ -79,6 +79,10 @@ def main():
         resume_adapter_file=None,
         mask_prompt=False,
         report_to=None,
+        project_name=None,
+        config=None,
+        lr_schedule=None,
+        optimizer_config={"adam": {}, "adamw": {}, "muon": {}, "sgd": {}, "adafactor": {}},
     )
 
     print("=" * 60)
