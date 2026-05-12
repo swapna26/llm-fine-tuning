@@ -1,0 +1,145 @@
+{
+  "model": "mlx-community/Llama-3.2-3B-Instruct-4bit",
+  "adapter_path": "/Users/swapnarachcha/Documents/Personal/llm-fine-tuning/adapters",
+  "questions": [
+    "What is the difference between procurement and purchasing?",
+    "How do you evaluate supplier performance?",
+    "What is a three-way match?",
+    "Explain the procurement approval process.",
+    "What are the risks in sole source procurement?"
+  ],
+  "base_answers": [
+    "In the public sector, procurement and purchasing are often used interchangeably, but there is a subtle difference between the two terms.\n\n**Purchasing** typically refers to the day-to-day activities of acquiring goods and services for an organization. It involves the process of finding, evaluating, and selecting suppliers to meet the organization's needs. Purchasing is often associated with the tactical and operational aspects of acquiring goods and services.\n\n**Procurement**, on the other hand, is a more strategic and business-focused function that encompasses the entire process of acquiring goods and services. It involves not only purchasing activities but also the management of the procurement process, including contract management, supplier relationships, and the negotiation of prices and terms. Procurement is often associated with the strategic and business-focused aspects of acquiring goods and services.\n\nIn other words, purchasing is a tactical activity, while procurement is a strategic function that encompasses the entire process of acquiring goods and services.\n\nHere's an analogy to help illustrate the difference:\n\nPurchasing is like buying a cup of coffee at a coffee shop. You go to the shop, order the coffee, and pay for it. That's purchasing.\n\nProcurement is like ordering a cup of coffee at a coffee shop, but also managing the relationship with the coffee shop, negotiating the",
+    "Evaluating supplier performance is a critical aspect of procurement, as it ensures that the organization is getting the best value from its suppliers. Here's a comprehensive framework to evaluate supplier performance:\n\n1. **Quality and Delivery**: Assess the supplier's ability to meet quality and delivery standards. This includes evaluating their product or service quality, on-time delivery, and any instances of late delivery or non-delivery.\n2. **Price and Cost**: Evaluate the supplier's pricing and cost structure. This includes analyzing their pricing strategy, cost savings, and any opportunities for cost reduction.\n3. **Reliability and Availability**: Assess the supplier's reliability and availability. This includes evaluating their ability to meet production and delivery schedules, and their willingness to work with the organization to resolve any issues.\n4. **Communication and Collaboration**: Evaluate the supplier's communication and collaboration skills. This includes assessing their responsiveness to inquiries, their ability to provide timely updates, and their willingness to work with the organization to resolve any issues.\n5. **Compliance and Regulatory Issues**: Assess the supplier's compliance with regulatory requirements and industry standards. This includes evaluating their ability to meet relevant laws and regulations, and their willingness to adapt to changing regulatory requirements.\n6. **Risk Management**: Evaluate the supplier's risk management practices. This",
+    "A three-way match is a process used in procurement to verify the accuracy of purchase orders and invoices. It involves comparing the information on the purchase order with the information on the invoice to ensure that they match.\n\nIn a three-way match, three key elements are compared:\n\n1. **Vendor Name**: The name of the vendor on the purchase order is compared to the name of the vendor on the invoice.\n2. **Invoice Number**: The invoice number on the invoice is compared to the invoice number on the purchase order.\n3. **Line Item**: The line item details on the invoice, including the description, quantity, unit price, and total amount, are compared to the corresponding line item details on the purchase order.\n\nIf all three elements match, the purchase order and invoice are considered to be in \"match\" or \"agreement\". This ensures that the correct goods or services were purchased and that the payment is accurate.\n\nThe three-way match process helps to:\n\n* Prevent errors and discrepancies\n* Ensure accurate payment\n* Reduce the risk of non-conforming goods or services\n* Improve the overall efficiency and effectiveness of the procurement process\n\nIn some cases, a three-way match may not be required, and alternative verification methods may be used. However, the three-way match is a",
+    "The procurement approval process is a critical step in ensuring that purchases are made in accordance with organizational policies, procedures, and regulatory requirements. The approval process typically involves multiple levels of review and approval, with the ultimate goal of ensuring that purchases are made in a fair, transparent, and cost-effective manner.\n\nHere is a general outline of the procurement approval process:\n\n1. **Initial Review**: The purchasing manager or procurement specialist reviews the purchase request to ensure that it meets the organization's purchasing policies and procedures.\n2. **Pre-Approval**: The purchasing manager or procurement specialist may request pre-approval from a higher-level manager or the procurement department to ensure that the purchase is within budget and meets organizational requirements.\n3. **Formal Approval**: The purchase request is submitted to the procurement department or a designated approval authority for formal review and approval. This may involve a review of the purchase request, including the vendor, product, quantity, and price.\n4. **Contract Review**: If the purchase is approved, the purchasing manager or procurement specialist reviews the contract to ensure that it meets organizational requirements and is compliant with regulatory requirements.\n5. **Final Approval**: The purchasing manager or procurement specialist may request final approval from a higher-level manager or the procurement department to ensure that the purchase is complete and meets",
+    "Sole source procurement, also known as sole source award, is a procurement process where a single supplier is selected to provide a product or service without competition. While sole source procurement can be beneficial in certain situations, such as emergency or urgent needs, it also poses several risks. Some of the key risks associated with sole source procurement include:\n\n1. **Lack of competition**: By not soliciting bids from multiple suppliers, the procurement process may not be transparent, and the selected supplier may not be the best value.\n2. **Undervaluation of goods or services**: Sole source procurement can lead to undervaluation of goods or services, as the selected supplier may not provide the best quality or value.\n3. **Inadequate pricing**: Without competition, the selected supplier may not provide the best pricing, which can result in overpayment for goods or services.\n4. **Limited options**: Sole source procurement may limit the options available to the procurement agency, as the selected supplier may not be able to meet future needs or provide alternative solutions.\n5. **Risk of bias**: Sole source procurement can lead to bias in the selection process, as the procurement agency may favor a particular supplier due to personal relationships or other factors.\n6. **Lack of accountability**: Without competition,"
+  ],
+  "fine_tuned_answers": [
+    "Procurement and purchasing are often used interchangeably, but they have distinct roles and responsibilities in an organization. Procurement is the process of identifying, selecting, and contracting with suppliers for goods and services. It involves strategic sourcing, contract management, and supplier relationship building. Purchasing, on the other hand, is the tactical activity of placing orders and managing day-to-day purchases. It reports directly to procurement and is focused on ensuring adequate supply while managing costs and availability.",
+    "Evaluating supplier performance involves assessing financial stability, delivery performance, quality management, communication, and compliance. Metrics include on-time delivery rates, average order cycle time, defect rates, customer satisfaction scores, safety records, and compliance certifications. Regular reviews and data analytics help identify areas for improvement.",
+    "A three-way match is an accounts payable control that compares three documents before approving payment: the purchase order (what was ordered), the goods receipt note (what was received), and the supplier invoice (what was billed). All three must match in terms of quantities, prices, and descriptions. Discrepancies must be resolved before payment, preventing overpayment and fraud.",
+    "The procurement approval process ensures that purchases are made in accordance with organizational policies, approval authorities, and regulatory requirements. Typically, the approval process involves three levels: technical, financial, and board-level. From lowest to highest authority, approvals include the buyer, department manager, director, VP, and board of directors. All purchases require documentation and follow established procedures.",
+    "Sole source procurement involves purchasing from a single supplier without competitive bidding. While it can expedite procurement when only one supplier meets the requirement, it increases the risk of: \n\n1. Overpayment: Without price competition, there is a risk of overpaying due to lack of market knowledge.\n2. Poor quality: Sole source purchases may result in accepting lower quality goods or services due to lack of competitive pressure.\n3. Limited innovation: Without competitive bidding, suppliers may not innovate or improve products and services.\n4. Security risks: Purchasing from a single supplier increases the risk of supply chain disruption and security threats if the supplier is compromised.\n5. Compliance risks: Sole source purchases may not comply with procurement regulations requiring competitive processes for certain values or categories.\n6. Accountability: There is less accountability since only one supplier is held responsible for delivery.\n7. Lack of fallback options: If the sole source supplier fails or goes out of business, there are no alternative suppliers to fall back on."
+  ],
+  "base_scores": [
+    {
+      "factual_accuracy": 85.7,
+      "facts_found": 6,
+      "facts_total": 7,
+      "domain_density": 1.9,
+      "domain_terms_found": 4,
+      "precision": 100.0,
+      "coherence": 100.0,
+      "quality": 4,
+      "word_count": 210
+    },
+    {
+      "factual_accuracy": 50.0,
+      "facts_found": 4,
+      "facts_total": 8,
+      "domain_density": 3.0,
+      "domain_terms_found": 6,
+      "precision": 100.0,
+      "coherence": 100.0,
+      "quality": 3,
+      "word_count": 202
+    },
+    {
+      "factual_accuracy": 83.3,
+      "facts_found": 5,
+      "facts_total": 6,
+      "domain_density": 1.9,
+      "domain_terms_found": 4,
+      "precision": 100.0,
+      "coherence": 100.0,
+      "quality": 4,
+      "word_count": 212
+    },
+    {
+      "factual_accuracy": 71.4,
+      "facts_found": 5,
+      "facts_total": 7,
+      "domain_density": 3.3,
+      "domain_terms_found": 7,
+      "precision": 100.0,
+      "coherence": 100.0,
+      "quality": 4,
+      "word_count": 214
+    },
+    {
+      "factual_accuracy": 42.9,
+      "facts_found": 3,
+      "facts_total": 7,
+      "domain_density": 2.4,
+      "domain_terms_found": 5,
+      "precision": 100.0,
+      "coherence": 100.0,
+      "quality": 3,
+      "word_count": 207
+    }
+  ],
+  "fine_tuned_scores": [
+    {
+      "factual_accuracy": 85.7,
+      "facts_found": 6,
+      "facts_total": 7,
+      "domain_density": 8.0,
+      "domain_terms_found": 6,
+      "precision": 50.0,
+      "coherence": 100.0,
+      "quality": 4,
+      "word_count": 75
+    },
+    {
+      "factual_accuracy": 50.0,
+      "facts_found": 4,
+      "facts_total": 8,
+      "domain_density": 9.3,
+      "domain_terms_found": 4,
+      "precision": 66.7,
+      "coherence": 100.0,
+      "quality": 3,
+      "word_count": 43
+    },
+    {
+      "factual_accuracy": 66.7,
+      "facts_found": 4,
+      "facts_total": 6,
+      "domain_density": 5.4,
+      "domain_terms_found": 3,
+      "precision": 100.0,
+      "coherence": 100.0,
+      "quality": 4,
+      "word_count": 56
+    },
+    {
+      "factual_accuracy": 28.6,
+      "facts_found": 2,
+      "facts_total": 7,
+      "domain_density": 5.5,
+      "domain_terms_found": 3,
+      "precision": 100.0,
+      "coherence": 100.0,
+      "quality": 3,
+      "word_count": 55
+    },
+    {
+      "factual_accuracy": 57.1,
+      "facts_found": 4,
+      "facts_total": 7,
+      "domain_density": 3.6,
+      "domain_terms_found": 6,
+      "precision": 100.0,
+      "coherence": 100.0,
+      "quality": 3,
+      "word_count": 165
+    }
+  ],
+  "summary": {
+    "base_avg_factual_accuracy": 66.7,
+    "ft_avg_factual_accuracy": 57.6,
+    "base_avg_quality": 3.6,
+    "ft_avg_quality": 3.4
+  }
+}

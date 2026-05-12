@@ -3,7 +3,14 @@ Evaluate Base vs Fine-Tuned Model
 ==================================
 Loads the base model and the fine-tuned model (base + LoRA adapter),
 runs the same test prompts through both, and prints a side-by-side
-comparison to demonstrate the improvement from fine-tuning.
+comparison with quantified before/after metrics.
+
+Metrics measured:
+  - Factual Accuracy: % of required facts present in the response
+  - Domain Term Density: procurement terms per 100 words
+  - Response Precision: how well the answer addresses the specific question
+  - Coherence: unique vs repeated sentences ratio
+  - Overall Quality: weighted combination (1-5 scale)
 
 Usage:
   uv run python -m src.evaluate
@@ -16,13 +23,54 @@ from mlx_lm import load, generate
 from mlx_lm.sample_utils import make_sampler
 
 
-# Test questions (different from training data to test generalization)
+# Test questions with required facts for factual accuracy scoring.
+# These are different from training data to test generalization.
 TEST_QUESTIONS = [
-    "What is the difference between procurement and purchasing?",
-    "How do you evaluate supplier performance?",
-    "What is a three-way match?",
-    "Explain the procurement approval process.",
-    "What are the risks in sole source procurement?",
+    {
+        "question": "What is the difference between procurement and purchasing?",
+        "required_facts": [
+            "procurement", "purchasing", "strategic", "sourcing",
+            "supplier", "process", "operational",
+        ],
+    },
+    {
+        "question": "How do you evaluate supplier performance?",
+        "required_facts": [
+            "quality", "delivery", "cost", "performance",
+            "evaluation", "criteria", "scorecard", "review",
+        ],
+    },
+    {
+        "question": "What is a three-way match?",
+        "required_facts": [
+            "invoice", "purchase order", "receiving", "match",
+            "verify", "payment",
+        ],
+    },
+    {
+        "question": "Explain the procurement approval process.",
+        "required_facts": [
+            "approval", "request", "budget", "authority",
+            "threshold", "review", "authorize",
+        ],
+    },
+    {
+        "question": "What are the risks in sole source procurement?",
+        "required_facts": [
+            "competition", "price", "risk", "sole source",
+            "transparency", "dependency", "justification",
+        ],
+    },
+]
+
+# Procurement domain terms for density scoring
+DOMAIN_TERMS = [
+    "procurement", "supplier", "vendor", "contract", "purchase",
+    "bid", "tender", "sourcing", "compliance", "evaluation",
+    "approval", "audit", "policy", "performance", "requisition",
+    "invoice", "rfp", "rfq", "stakeholder", "negotiation",
+    "budget", "threshold", "lifecycle", "award", "selection",
+    "due diligence", "cost", "delivery", "specification", "scope",
 ]
 
 SYSTEM_PROMPT = (
@@ -43,11 +91,11 @@ def build_prompt(tokenizer, question: str) -> str:
     )
 
 
-def run_evaluation(model, tokenizer, questions: list[str], label: str) -> list[str]:
+def run_evaluation(model, tokenizer, questions: list[dict], label: str) -> list[str]:
     """Generate answers for all questions using the given model."""
     answers = []
-    for i, question in enumerate(questions, 1):
-        prompt = build_prompt(tokenizer, question)
+    for i, q in enumerate(questions, 1):
+        prompt = build_prompt(tokenizer, q["question"])
         response = generate(
             model,
             tokenizer,
@@ -61,42 +109,105 @@ def run_evaluation(model, tokenizer, questions: list[str], label: str) -> list[s
     return answers
 
 
-def score_response(response: str, question: str) -> dict:
-    """Simple scoring based on response quality indicators."""
-    score = 0
-    reasons = []
+def score_response(response: str, question_data: dict) -> dict:
+    """Score a response with multiple quantified metrics.
 
-    # Length check — procurement answers should be substantive
-    word_count = len(response.split())
-    if word_count >= 30:
-        score += 1
-        reasons.append("sufficient length")
+    Returns dict with:
+      - factual_accuracy: % of required facts found (0-100)
+      - domain_density: domain terms per 100 words
+      - precision: how well the answer targets the question (0-100)
+      - coherence: unique sentence ratio (0-100)
+      - quality: overall weighted score (1-5)
+    """
+    response_lower = response.lower()
+    words = response.split()
+    word_count = len(words)
+
+    # 1. Factual Accuracy — % of required facts present
+    required = question_data["required_facts"]
+    facts_found = sum(1 for fact in required if fact.lower() in response_lower)
+    factual_accuracy = round((facts_found / len(required)) * 100, 1)
+
+    # 2. Domain Term Density — procurement terms per 100 words
+    term_hits = sum(1 for t in DOMAIN_TERMS if t.lower() in response_lower)
+    domain_density = round((term_hits / max(word_count, 1)) * 100, 1)
+
+    # 3. Response Precision — does the answer address the specific question?
+    # Extract key terms from the question itself
+    question_words = question_data["question"].lower().split()
+    # Filter out common words
+    stop_words = {
+        "what", "is", "the", "a", "an", "how", "do", "you", "are", "in",
+        "of", "and", "to", "explain", "describe", "does", "can", "why",
+    }
+    question_key_terms = [w.strip("?.,") for w in question_words if w.strip("?.,") not in stop_words and len(w) > 2]
+    if question_key_terms:
+        q_hits = sum(1 for t in question_key_terms if t in response_lower)
+        precision = round((q_hits / len(question_key_terms)) * 100, 1)
     else:
-        reasons.append("too short")
+        precision = 0.0
 
-    # Domain relevance — check for procurement-related terms
-    procurement_terms = [
-        "procurement", "supplier", "contract", "purchase", "vendor",
-        "bid", "tender", "sourcing", "compliance", "evaluation",
-        "approval", "cost", "audit", "policy", "performance",
+    # 4. Coherence — unique sentence ratio (catches repetition/hallucination)
+    sentences = [s.strip() for s in response.split(".") if s.strip()]
+    if sentences:
+        unique = set(s.lower() for s in sentences)
+        coherence = round((len(unique) / len(sentences)) * 100, 1)
+    else:
+        coherence = 0.0
+
+    # 5. Overall Quality (1-5) — weighted combination
+    # factual_accuracy: 40%, domain_density: 20%, precision: 25%, coherence: 15%
+    normalized_density = min(domain_density / 15, 1.0)  # 15 terms/100 words = perfect
+    combined = (
+        (factual_accuracy / 100) * 0.40
+        + normalized_density * 0.20
+        + (precision / 100) * 0.25
+        + (coherence / 100) * 0.15
+    )
+    quality = max(1, min(5, round(combined * 5)))
+
+    return {
+        "factual_accuracy": factual_accuracy,
+        "facts_found": facts_found,
+        "facts_total": len(required),
+        "domain_density": domain_density,
+        "domain_terms_found": term_hits,
+        "precision": precision,
+        "coherence": coherence,
+        "quality": quality,
+        "word_count": word_count,
+    }
+
+
+def print_summary_table(base_scores: list[dict], ft_scores: list[dict]):
+    """Print a clean before/after comparison table."""
+    # Calculate averages
+    def avg(scores, key):
+        return round(sum(s[key] for s in scores) / len(scores), 1)
+
+    metrics = [
+        ("Factual Accuracy (%)", "factual_accuracy"),
+        ("Domain Term Density", "domain_density"),
+        ("Response Precision (%)", "precision"),
+        ("Coherence (%)", "coherence"),
+        ("Overall Quality (1-5)", "quality"),
+        ("Avg Word Count", "word_count"),
     ]
-    term_hits = sum(1 for t in procurement_terms if t.lower() in response.lower())
-    if term_hits >= 3:
-        score += 1
-        reasons.append(f"{term_hits} domain terms")
-    else:
-        reasons.append(f"only {term_hits} domain terms")
 
-    # Coherence check — response shouldn't repeat itself excessively
-    sentences = response.split(".")
-    unique_sentences = set(s.strip().lower() for s in sentences if s.strip())
-    if len(unique_sentences) >= len(sentences) * 0.5:
-        score += 1
-        reasons.append("coherent")
-    else:
-        reasons.append("repetitive")
+    print(f"\n{'=' * 70}")
+    print("BEFORE / AFTER COMPARISON")
+    print(f"{'=' * 70}")
+    print(f"  {'Metric':<25} {'Base Model':>12} {'Fine-Tuned':>12} {'Change':>10}")
+    print(f"  {'─' * 25} {'─' * 12} {'─' * 12} {'─' * 10}")
 
-    return {"score": score, "max_score": 3, "reasons": reasons}
+    for label, key in metrics:
+        base_val = avg(base_scores, key)
+        ft_val = avg(ft_scores, key)
+        diff = round(ft_val - base_val, 1)
+        sign = "+" if diff > 0 else ""
+        print(f"  {label:<25} {base_val:>12} {ft_val:>12} {sign + str(diff):>10}")
+
+    print(f"{'=' * 70}")
 
 
 def main():
@@ -126,60 +237,60 @@ def main():
     print("Generating fine-tuned model responses...")
     ft_answers = run_evaluation(ft_model, ft_tokenizer, TEST_QUESTIONS, "FINE-TUNED")
 
-    # Compare results
+    # Score all responses
+    base_scores = []
+    ft_scores = []
+
     print("\n" + "=" * 70)
-    print("EVALUATION RESULTS: Base vs Fine-Tuned")
+    print("DETAILED RESULTS: Base vs Fine-Tuned")
     print("=" * 70)
 
-    base_total_score = 0
-    ft_total_score = 0
-
-    for i, question in enumerate(TEST_QUESTIONS):
-        base_score = score_response(base_answers[i], question)
-        ft_score = score_response(ft_answers[i], question)
-        base_total_score += base_score["score"]
-        ft_total_score += ft_score["score"]
+    for i, q_data in enumerate(TEST_QUESTIONS):
+        base_score = score_response(base_answers[i], q_data)
+        ft_score = score_response(ft_answers[i], q_data)
+        base_scores.append(base_score)
+        ft_scores.append(ft_score)
 
         print(f"\n{'─' * 70}")
-        print(f"Q{i+1}: {question}")
+        print(f"Q{i+1}: {q_data['question']}")
         print(f"{'─' * 70}")
 
-        print(f"\n  [BASE MODEL] (score: {base_score['score']}/{base_score['max_score']})")
-        print(f"  {', '.join(base_score['reasons'])}")
-        # Print first 200 chars of response
+        print(f"\n  [BASE MODEL]")
+        print(f"    Factual Accuracy: {base_score['factual_accuracy']}% ({base_score['facts_found']}/{base_score['facts_total']} facts)")
+        print(f"    Domain Density:   {base_score['domain_density']} terms/100 words ({base_score['domain_terms_found']} terms)")
+        print(f"    Precision:        {base_score['precision']}%")
+        print(f"    Coherence:        {base_score['coherence']}%")
+        print(f"    Quality:          {base_score['quality']}/5")
         preview = base_answers[i][:200].replace("\n", " ")
-        print(f"  \"{preview}...\"")
+        print(f"    \"{preview}...\"")
 
-        print(f"\n  [FINE-TUNED] (score: {ft_score['score']}/{ft_score['max_score']})")
-        print(f"  {', '.join(ft_score['reasons'])}")
+        print(f"\n  [FINE-TUNED]")
+        print(f"    Factual Accuracy: {ft_score['factual_accuracy']}% ({ft_score['facts_found']}/{ft_score['facts_total']} facts)")
+        print(f"    Domain Density:   {ft_score['domain_density']} terms/100 words ({ft_score['domain_terms_found']} terms)")
+        print(f"    Precision:        {ft_score['precision']}%")
+        print(f"    Coherence:        {ft_score['coherence']}%")
+        print(f"    Quality:          {ft_score['quality']}/5")
         preview = ft_answers[i][:200].replace("\n", " ")
-        print(f"  \"{preview}...\"")
+        print(f"    \"{preview}...\"")
 
-    max_possible = len(TEST_QUESTIONS) * 3
-    print(f"\n{'=' * 70}")
-    print(f"SUMMARY")
-    print(f"{'=' * 70}")
-    print(f"  Base model total score:       {base_total_score}/{max_possible}")
-    print(f"  Fine-tuned model total score: {ft_total_score}/{max_possible}")
-    improvement = ft_total_score - base_total_score
-    if improvement > 0:
-        print(f"  Improvement: +{improvement} points")
-    elif improvement == 0:
-        print(f"  No difference in scores")
-    else:
-        print(f"  Regression: {improvement} points")
-    print(f"{'=' * 70}")
+    # Print summary table
+    print_summary_table(base_scores, ft_scores)
 
     # Save detailed results
     results = {
         "model": model_name,
         "adapter_path": str(adapter_path),
-        "questions": TEST_QUESTIONS,
+        "questions": [q["question"] for q in TEST_QUESTIONS],
         "base_answers": base_answers,
         "fine_tuned_answers": ft_answers,
-        "base_total_score": base_total_score,
-        "fine_tuned_total_score": ft_total_score,
-        "max_possible_score": max_possible,
+        "base_scores": base_scores,
+        "fine_tuned_scores": ft_scores,
+        "summary": {
+            "base_avg_factual_accuracy": round(sum(s["factual_accuracy"] for s in base_scores) / len(base_scores), 1),
+            "ft_avg_factual_accuracy": round(sum(s["factual_accuracy"] for s in ft_scores) / len(ft_scores), 1),
+            "base_avg_quality": round(sum(s["quality"] for s in base_scores) / len(base_scores), 1),
+            "ft_avg_quality": round(sum(s["quality"] for s in ft_scores) / len(ft_scores), 1),
+        },
     }
     results_path = project_root / "data" / "evaluation_results.json"
     with open(results_path, "w") as f:
