@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from mlx_lm import load, generate
+from mlx_lm.sample_utils import make_sampler
 
 
 # Test questions (different from training data to test generalization)
@@ -52,7 +53,7 @@ def run_evaluation(model, tokenizer, questions: list[str], label: str) -> list[s
             tokenizer,
             prompt=prompt,
             max_tokens=256,
-            temp=0.1,
+            sampler=make_sampler(temp=0.1),
             verbose=False,
         )
         answers.append(response)

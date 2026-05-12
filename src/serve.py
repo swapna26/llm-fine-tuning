@@ -18,6 +18,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from pydantic import BaseModel
 from mlx_lm import load, generate
+from mlx_lm.sample_utils import make_sampler
 
 
 # Global model references (loaded once at startup)
@@ -90,7 +91,7 @@ def generate_response(request: GenerateRequest):
         _tokenizer,
         prompt=prompt,
         max_tokens=request.max_tokens,
-        temp=request.temperature,
+        sampler=make_sampler(temp=request.temperature),
         verbose=False,
     )
 
